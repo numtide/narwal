@@ -66,6 +66,12 @@ func LoadSDKConfig(ctx context.Context, cfg *config.AWS) (*aws.Config, error) {
 		// "when_supported" mode just WARNs on every GetObject; we verify
 		// payloads ourselves via MD5/ETag.
 		awsconfig.WithResponseChecksumValidation(aws.ResponseChecksumValidationWhenRequired),
+		// Narinfo downloads run thousands of concurrent GetObjects against
+		// a single prefix, which S3 answers with 503 SlowDown. Adaptive mode
+		// rate-limits client-side in response to throttling; raise attempts
+		// so throttled requests survive the backoff.
+		awsconfig.WithRetryMode(aws.RetryModeAdaptive),
+		awsconfig.WithRetryMaxAttempts(10),
 	}
 
 	// Only set base endpoint for custom endpoints (LocalStack, MinIO, etc.)
