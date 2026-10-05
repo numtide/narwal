@@ -62,6 +62,10 @@ func LoadSDKConfig(ctx context.Context, cfg *config.AWS) (*aws.Config, error) {
 		awsconfig.WithRegion(region),
 		awsconfig.WithHTTPClient(httpClient),
 		awsconfig.WithCredentialsProvider(creds),
+		// Cache objects predate x-amz-checksum-* headers, so the default
+		// "when_supported" mode just WARNs on every GetObject; we verify
+		// payloads ourselves via MD5/ETag.
+		awsconfig.WithResponseChecksumValidation(aws.ResponseChecksumValidationWhenRequired),
 	}
 
 	// Only set base endpoint for custom endpoints (LocalStack, MinIO, etc.)
